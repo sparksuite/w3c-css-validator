@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: 'yarn'
@@ -39,9 +39,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version == 'current' && '*' || matrix.node-version }} # LATER: Revert to `${{ matrix.node-version }}` when https://github.com/actions/setup-node/pull/1668 is released and incorporated
+          node-version: ${{ matrix.node-version }}
           cache: 'yarn'
       - run: yarn install --frozen-lockfile --prefer-offline
       - run: docker build -t css-builder ./testing-validator-image
@@ -64,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: 'yarn'
@@ -85,11 +85,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: 'yarn'
-          registry-url: 'https://registry.npmjs.org'
       - run: yarn install --frozen-lockfile --prefer-offline
       - run: yarn compile
       - run: |
@@ -111,11 +110,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: lts/*
           cache: 'yarn'
-          registry-url: 'https://registry.npmjs.org'
       - run: yarn dev
       - run: yarn --cwd ./website build
       - name: Deploy to GitHub Pages
