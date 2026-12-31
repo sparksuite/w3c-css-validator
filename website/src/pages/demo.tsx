@@ -1,5 +1,5 @@
 // Imports
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import styles from './styles.module.css';
@@ -9,32 +9,41 @@ import Highlight, { defaultProps } from 'prism-react-renderer';
 // Function component
 const Demo: React.FC = () => {
 	// Initialize states/refs
-	const [result, setResult] = useState(undefined);
+	const [output, setOutput] = useState('Loading…');
 	const textarea = useRef<HTMLTextAreaElement>();
 
 	// Set the default CSS
 	const defaultCSS = '.foo {\n    text-align: center;\n}';
+
+	// Utility function that validates CSS and displays the outcome
+	const validate = (css: string) => {
+		// Reset output
+		setOutput('Loading…');
+
+		// Validate
+		cssValidator
+			.validateText(css)
+			.then((result) => setOutput(JSON.stringify(result, null, 4)))
+			.catch((err: Error) => setOutput(`Unable to validate: ${err.message}`));
+	};
+
+	// Validate the initial text in an effect, so that building the website doesn't call W3C's service
+	useEffect(() => {
+		validate(defaultCSS);
+	}, []);
 
 	// Handle form submissions
 	const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
 		// Block the actual submission
 		event.preventDefault();
 
-		// Reset result
-		setResult(undefined);
-
 		// Deconstruct and validate
 		const { current } = textarea;
 
 		if (current) {
-			cssValidator.validateText(String(current.value)).then((newResult) => setResult(newResult));
+			validate(String(current.value));
 		}
 	};
-
-	// If this is the first render, validate the initial text
-	if (!textarea.current) {
-		cssValidator.validateText(defaultCSS).then((newResult) => setResult(newResult));
-	}
 
 	// Return JSX
 	return (
@@ -76,7 +85,7 @@ const Demo: React.FC = () => {
 							</div>
 
 							<div className='col col--12'>
-								<Highlight {...defaultProps} code={JSON.stringify(result, null, 4) ?? 'Loading…'} language='json'>
+								<Highlight {...defaultProps} code={output} language='json'>
 									{({ className, style, tokens, getLineProps, getTokenProps }) => (
 										<pre className={className} style={style}>
 											{tokens.map((line, i) => (
